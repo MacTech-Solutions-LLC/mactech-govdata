@@ -9,4 +9,4 @@ Scope rule: government data clients only. No AI, no persistence, no
 app-specific logic.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1 — 2026-12-01
+- Ship the `py.typed` marker so consumers type-check against the package (PEP 561).
+
 ## 0.3.0 — 2026-12-01
 - Added an optional keyword `keywords` filter to `UsaSpendingClient.search_awards()`. It is additive, and the default leaves old behavior unchanged.
 
