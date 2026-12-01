@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.2.0 — 2026-12-01
+- Added `UsaSpendingClient.search_subawards()` with `SubawardSearchPage` / `SubawardSearchResult`.
+- Added an optional keyword `date_type` to `UsaSpendingClient.search_awards()`. The default is `None`, which leaves the old behavior unchanged.
+
+## 0.1.0 (baseline, not tagged separately)
+- Copied out of CaptureOS `packages/integrations` (origin/main `72d4263`) with no behavior changes: `sam_gov/`, `usaspending/`, `sec_edgar/` and their tests. The only edit was renaming the package `mactech_integrations` to `mactech_govdata`.
