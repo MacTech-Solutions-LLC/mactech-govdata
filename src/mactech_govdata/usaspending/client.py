@@ -164,6 +164,7 @@ class UsaSpendingClient:
         recipient_uei: str | None = None,
         fields: list[str] | None = None,
         date_type: str | None = None,
+        keywords: list[str] | None = None,
         sort: str = "Award Amount",  # valid USASpending sort key (PoP date is response-only)
         order: str = "desc",
         limit: int = 25,
@@ -195,6 +196,8 @@ class UsaSpendingClient:
             f["award_amounts"] = [{"lower_bound": award_amount_min}]
         if recipient_uei:
             f["recipient_search_text"] = [recipient_uei]
+        if keywords:
+            f["keywords"] = list(keywords)
 
         resp = await self._throttled_post("/search/spending_by_award/", json=body)
         return AwardSearchPage.model_validate(resp.json())

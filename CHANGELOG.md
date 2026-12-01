@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.0 — 2026-12-01
+- Added an optional keyword `keywords` filter to `UsaSpendingClient.search_awards()`. It is additive, and the default leaves old behavior unchanged.
+
 ## 0.2.0 — 2026-12-01
 - Added `UsaSpendingClient.search_subawards()` with `SubawardSearchPage` / `SubawardSearchResult`.
 - Added an optional keyword `date_type` to `UsaSpendingClient.search_awards()`. The default is `None`, which leaves the old behavior unchanged.

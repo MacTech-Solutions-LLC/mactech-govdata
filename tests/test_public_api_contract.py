@@ -65,3 +65,4 @@ def test_search_awards_signature_backward_compatible() -> None:
         assert p in params
     # New parameters must be keyword-only with defaults.
     assert params["date_type"].default is None
+    assert params["keywords"].default is None
