@@ -47,6 +47,10 @@ class AwardSearchResult(_Loose):
     period_of_performance_current_end_date: date | None = Field(
         default=None, alias="Period of Performance Current End Date"
     )
+    # Contract-award field names for the same dates (request "Start Date"/"End Date").
+    start_date: date | None = Field(default=None, alias="Start Date")
+    end_date: date | None = Field(default=None, alias="End Date")
+    pop_state_code: str | None = Field(default=None, alias="Place of Performance State Code")
     # USASpending returns these as objects {"code": str, "description": str},
     # not bare strings. We don't use them in enrichment (we already have the
     # opp's naics_code), so keep them as a flexible dict.

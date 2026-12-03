@@ -88,6 +88,18 @@ class UsaSpendingRateLimitError(UsaSpendingError):
     pass
 
 
+def _psc_path(prefix: str) -> list[str]:
+    """Tree path for a service PSC prefix: "R" -> [Service, R]; "R4" -> [Service, R, R4];
+    "R425" -> [Service, R, R4, R425]. Product codes (numeric) use the Product branch."""
+    p = prefix.strip().upper()
+    if not p:
+        raise ValueError("empty PSC prefix")
+    root = "Product" if p[0].isdigit() else "Service"
+    if root == "Product":
+        return [root, p[:2], *([p] if len(p) > 2 else [])]
+    return [root, *[p[:i] for i in range(1, min(len(p), 2) + 1)], *([p] if len(p) > 2 else [])]
+
+
 class UsaSpendingClient:
     def __init__(
         self,
@@ -165,6 +177,7 @@ class UsaSpendingClient:
         fields: list[str] | None = None,
         date_type: str | None = None,
         keywords: list[str] | None = None,
+        psc_prefixes: list[str] | None = None,
         sort: str = "Award Amount",  # valid USASpending sort key (PoP date is response-only)
         order: str = "desc",
         limit: int = 25,
@@ -198,6 +211,10 @@ class UsaSpendingClient:
             f["recipient_search_text"] = [recipient_uei]
         if keywords:
             f["keywords"] = list(keywords)
+        if psc_prefixes:
+            # PSC tree filter: "R" (professional support), "R4", "D3" (IT) ... Codes
+            # under "Service" are matched by prefix through the tree path.
+            f["psc_codes"] = {"require": [_psc_path(p) for p in psc_prefixes]}
 
         resp = await self._throttled_post("/search/spending_by_award/", json=body)
         return AwardSearchPage.model_validate(resp.json())
