@@ -28,6 +28,23 @@ async def test_psc_filter_sent() -> None:
     assert seen["sort"] == "End Date"
 
 
+async def test_set_aside_filter_sent() -> None:
+    seen = {}
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        import json
+        seen.update(json.loads(r.content))
+        return httpx.Response(200, json={"results": [], "page_metadata": {"page": 1, "hasNext": False}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        c = UsaSpendingClient(http_client=http, min_request_interval_seconds=0)
+        await c.search_awards(set_aside_type_codes=["sdvosbc", " SDVOSBS "])
+        assert seen["filters"]["set_aside_type_codes"] == ["SDVOSBC", "SDVOSBS"]
+        seen.clear()
+        await c.search_awards()
+    assert "set_aside_type_codes" not in seen["filters"]
+
+
 def test_contract_date_fields() -> None:
     from mactech_govdata.usaspending.models import AwardSearchResult
     r = AwardSearchResult.model_validate({"Start Date": "2023-01-01", "End Date": "2027-09-30",

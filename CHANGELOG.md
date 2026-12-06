@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0 — 2026-12-05
+- Added an optional keyword `set_aside_type_codes` filter to `UsaSpendingClient.search_awards()` (FPDS set-aside codes such as `SDVOSBC`, `SDVOSBS`). It is additive, and the default leaves old behavior unchanged.
+
 ## 0.3.1 — 2026-12-01
 - Ship the `py.typed` marker so consumers type-check against the package (PEP 561).
 
