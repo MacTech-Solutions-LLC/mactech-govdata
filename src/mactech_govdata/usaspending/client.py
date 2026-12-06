@@ -178,6 +178,7 @@ class UsaSpendingClient:
         date_type: str | None = None,
         keywords: list[str] | None = None,
         psc_prefixes: list[str] | None = None,
+        set_aside_type_codes: list[str] | None = None,
         sort: str = "Award Amount",  # valid USASpending sort key (PoP date is response-only)
         order: str = "desc",
         limit: int = 25,
@@ -215,6 +216,10 @@ class UsaSpendingClient:
             # PSC tree filter: "R" (professional support), "R4", "D3" (IT) ... Codes
             # under "Service" are matched by prefix through the tree path.
             f["psc_codes"] = {"require": [_psc_path(p) for p in psc_prefixes]}
+        if set_aside_type_codes:
+            # FPDS "type of set aside" codes, e.g. SDVOSBC (SDVOSB set-aside),
+            # SDVOSBS (SDVOSB sole source), VSA / VSS (VA veteran set-asides).
+            f["set_aside_type_codes"] = [c.strip().upper() for c in set_aside_type_codes if c.strip()]
 
         resp = await self._throttled_post("/search/spending_by_award/", json=body)
         return AwardSearchPage.model_validate(resp.json())
