@@ -50,3 +50,27 @@ def test_contract_date_fields() -> None:
     r = AwardSearchResult.model_validate({"Start Date": "2023-01-01", "End Date": "2027-09-30",
                                           "Place of Performance State Code": "VA"})
     assert str(r.end_date) == "2027-09-30" and r.pop_state_code == "VA" and str(r.start_date) == "2023-01-01"
+
+
+def test_award_obligation_date_location_and_raw_row() -> None:
+    import asyncio
+
+    import httpx
+
+    from mactech_govdata.usaspending.client import UsaSpendingClient
+
+    row = {"Award ID": "W912QR21C0027", "Recipient Name": "WALSH - TURNER JV II", "Base Obligation Date": "2021-08-17",
+           "Last Modified Date": "2026-08-03 16:07:42", "Recipient Location": {"state_code": "IL", "country_name": "UNITED STATES"},
+           "Some New Field": 1}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"results": [row], "page_metadata": {"page": 1, "hasNext": False}})
+
+    async def go() -> None:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+            page = await UsaSpendingClient(http_client=http, min_request_interval_seconds=0).search_awards()
+        r = page.results[0]
+        assert str(r.base_obligation_date) == "2021-08-17" and r.recipient_location == row["Recipient Location"]
+        assert r.last_modified_date == "2026-08-03 16:07:42" and r.raw is not None and r.raw["Some New Field"] == 1
+
+    asyncio.run(go())

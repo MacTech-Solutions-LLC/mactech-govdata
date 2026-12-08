@@ -222,7 +222,13 @@ class UsaSpendingClient:
             f["set_aside_type_codes"] = [c.strip().upper() for c in set_aside_type_codes if c.strip()]
 
         resp = await self._throttled_post("/search/spending_by_award/", json=body)
-        return AwardSearchPage.model_validate(resp.json())
+        data = resp.json()
+        out = AwardSearchPage.model_validate(data)
+        # Keep each row as returned: a field this model does not name yet is still readable.
+        for result, row in zip(out.results, data.get("results") or [], strict=False):
+            if isinstance(row, dict):
+                result.raw = row
+        return out
 
     async def search_subawards(
         self,

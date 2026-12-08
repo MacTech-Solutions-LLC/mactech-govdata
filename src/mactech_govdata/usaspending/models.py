@@ -51,12 +51,17 @@ class AwardSearchResult(_Loose):
     start_date: date | None = Field(default=None, alias="Start Date")
     end_date: date | None = Field(default=None, alias="End Date")
     pop_state_code: str | None = Field(default=None, alias="Place of Performance State Code")
+    # When the award was first obligated (the award date for a new award), and the last action on it.
+    base_obligation_date: date | None = Field(default=None, alias="Base Obligation Date")
+    last_modified_date: str | None = Field(default=None, alias="Last Modified Date")
+    # {"city_name", "state_code", "country_name", ...} when "Recipient Location" is requested.
+    recipient_location: dict[str, Any] | None = Field(default=None, alias="Recipient Location")
     # USASpending returns these as objects {"code": str, "description": str},
     # not bare strings. We don't use them in enrichment (we already have the
     # opp's naics_code), so keep them as a flexible dict.
     naics_field: dict[str, Any] | None = Field(default=None, alias="NAICS")
     psc_field: dict[str, Any] | None = Field(default=None, alias="PSC")
-    raw: dict[str, Any] | None = None  # populated by client.search_awards via model_dump
+    raw: dict[str, Any] | None = None  # the row as returned, set by client.search_awards
 
 
 class AwardSearchPage(_Loose):
