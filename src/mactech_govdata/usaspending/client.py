@@ -179,6 +179,7 @@ class UsaSpendingClient:
         keywords: list[str] | None = None,
         psc_prefixes: list[str] | None = None,
         set_aside_type_codes: list[str] | None = None,
+        place_of_performance_states: list[str] | None = None,
         sort: str = "Award Amount",  # valid USASpending sort key (PoP date is response-only)
         order: str = "desc",
         limit: int = 25,
@@ -220,6 +221,11 @@ class UsaSpendingClient:
             # FPDS "type of set aside" codes, e.g. SDVOSBC (SDVOSB set-aside),
             # SDVOSBS (SDVOSB sole source), VSA / VSS (VA veteran set-asides).
             f["set_aside_type_codes"] = [c.strip().upper() for c in set_aside_type_codes if c.strip()]
+        if place_of_performance_states:
+            # Where the work is done, by U.S. state code ("GA", "VA").
+            f["place_of_performance_locations"] = [
+                {"country": "USA", "state": st.strip().upper()} for st in place_of_performance_states if st.strip()
+            ]
 
         resp = await self._throttled_post("/search/spending_by_award/", json=body)
         data = resp.json()

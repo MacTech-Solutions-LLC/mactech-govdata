@@ -1,6 +1,6 @@
 [project]
 name = "mactech-govdata"
-version = "0.6.0"
+version = "0.7.0"
 description = "Shared, tested clients for U.S. government data sources: SAM.gov (opportunities, entities, exclusions, interested vendors), USAspending.gov, SEC EDGAR."
 requires-python = ">=3.12"
 dependencies = [
