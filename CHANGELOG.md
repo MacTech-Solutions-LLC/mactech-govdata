@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 — 2026-12-07
+- `AwardSearchResult` now carries `base_obligation_date`, `last_modified_date` and `recipient_location`. These fields were requested, but the model dropped them, so callers got awards with no date or location.
+- `search_awards()` sets each result's `raw` to the row as returned, which is what the field's comment already said it did. It is additive.
+
 ## 0.5.0 — 2026-12-05
 - Added an optional keyword `set_aside_type_codes` filter to `UsaSpendingClient.search_awards()` (FPDS set-aside codes such as `SDVOSBC`, `SDVOSBS`). It is additive, and the default leaves old behavior unchanged.
 
