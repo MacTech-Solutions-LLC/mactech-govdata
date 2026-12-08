@@ -74,3 +74,18 @@ def test_award_obligation_date_location_and_raw_row() -> None:
         assert r.last_modified_date == "2026-08-03 16:07:42" and r.raw is not None and r.raw["Some New Field"] == 1
 
     asyncio.run(go())
+
+
+async def test_place_of_performance_state_filter_sent() -> None:
+    seen = {}
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        import json
+        seen.update(json.loads(r.content))
+        return httpx.Response(200, json={"results": [], "page_metadata": {"page": 1, "hasNext": False}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        c = UsaSpendingClient(http_client=http, min_request_interval_seconds=0)
+        await c.search_awards(place_of_performance_states=["ga", " ", "VA"])
+    assert seen["filters"]["place_of_performance_locations"] == [
+        {"country": "USA", "state": "GA"}, {"country": "USA", "state": "VA"}]

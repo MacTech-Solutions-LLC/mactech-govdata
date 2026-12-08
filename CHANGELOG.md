@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.0 — 2026-12-07
+- Added an optional keyword `place_of_performance_states` filter to `UsaSpendingClient.search_awards()` (U.S. state codes; sent as USAspending's `place_of_performance_locations`). It is additive, and the default leaves old behavior unchanged.
+
 ## 0.6.0 — 2026-12-07
 - `AwardSearchResult` now carries `base_obligation_date`, `last_modified_date` and `recipient_location`. These fields were requested, but the model dropped them, so callers got awards with no date or location.
 - `search_awards()` sets each result's `raw` to the row as returned, which is what the field's comment already said it did. It is additive.
