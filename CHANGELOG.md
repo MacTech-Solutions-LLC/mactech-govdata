@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.0 — 2026-12-19
+- Added `UsaSpendingClient.get_award_competition(generated_internal_id)` returning `AwardCompetition`: FPDS offers received, extent competed, set-aside, solicitation procedures, NAICS/PSC, and the issuing office (PIID prefix plus USAspending's office name). Offers received stays `None` when the record leaves it blank. It is additive.
+
 ## 0.7.0 — 2026-12-07
 - Added an optional keyword `place_of_performance_states` filter to `UsaSpendingClient.search_awards()` (U.S. state codes; sent as USAspending's `place_of_performance_locations`). It is additive, and the default leaves old behavior unchanged.
 

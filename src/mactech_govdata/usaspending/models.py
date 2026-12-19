@@ -134,3 +134,57 @@ class RecipientProfile(_Loose):
     business_types: list[str] | None = None
     total_amounts: RecipientTotals | None = None
     location: dict[str, Any] | None = None
+
+
+class AwardCompetition(_Loose):
+    """How one contract award was competed (USAspending award detail, latest transaction's FPDS fields).
+
+    `offers_received` is FPDS "number of offers received": None when the record leaves it blank, never guessed.
+    `office_code` is the first six characters of the PIID, which for DoD and most civilian awards is the issuing
+    contracting office (DoDAAC/AAC); `office_name` is USAspending's awarding office name.
+    """
+
+    generated_internal_id: str
+    piid: str | None = None
+    recipient_name: str | None = None
+    recipient_uei: str | None = None
+    amount: Decimal | None = None
+    offers_received: int | None = None
+    extent_competed: str | None = None
+    extent_competed_description: str | None = None
+    set_aside: str | None = None
+    set_aside_description: str | None = None
+    solicitation_procedures: str | None = None
+    office_code: str | None = None
+    office_name: str | None = None
+    naics: str | None = None
+    psc: str | None = None
+    date_signed: date | None = None
+
+
+def award_competition_from_detail(d: dict[str, Any]) -> AwardCompetition:
+    c = d.get("latest_transaction_contract_data") or {}
+    rec = d.get("recipient") or {}
+    piid = d.get("piid") or None
+
+    def _int(v: Any) -> int | None:
+        try:
+            return int(str(v).strip()) if v not in (None, "") else None
+        except ValueError:
+            return None
+
+    naics = c.get("naics") or (d.get("naics_hierarchy") or {}).get("base_code", {}).get("code")
+    psc = c.get("product_or_service_code") or (d.get("psc_hierarchy") or {}).get("base_code", {}).get("code")
+    signed = d.get("date_signed")
+    return AwardCompetition(
+        generated_internal_id=str(d.get("generated_unique_award_id") or d.get("id") or ""),
+        piid=piid, recipient_name=rec.get("recipient_name"), recipient_uei=rec.get("recipient_uei"),
+        amount=d.get("total_obligation"), offers_received=_int(c.get("number_of_offers_received")),
+        extent_competed=c.get("extent_competed"), extent_competed_description=c.get("extent_competed_description"),
+        set_aside=c.get("type_set_aside"), set_aside_description=c.get("type_set_aside_description"),
+        solicitation_procedures=c.get("solicitation_procedures"),
+        office_code=piid[:6].upper() if piid and len(piid) >= 6 else None,
+        office_name=(d.get("awarding_agency") or {}).get("office_agency_name"),
+        naics=str(naics) if naics else None, psc=str(psc) if psc else None,
+        date_signed=date.fromisoformat(signed[:10]) if isinstance(signed, str) and len(signed) >= 10 else None,
+    )

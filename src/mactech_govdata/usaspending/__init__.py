@@ -1,5 +1,6 @@
 from mactech_govdata.usaspending.client import UsaSpendingClient
 from mactech_govdata.usaspending.models import (
+    AwardCompetition,
     AwardSearchPage,
     AwardSearchResult,
     RecipientProfile,
@@ -10,6 +11,7 @@ from mactech_govdata.usaspending.models import (
 )
 
 __all__ = [
+    "AwardCompetition",
     "AwardSearchPage",
     "AwardSearchResult",
     "RecipientProfile",

@@ -14,6 +14,7 @@ import pytest
 CONTRACT: dict[str, list[str]] = {
     "mactech_govdata.usaspending": [
         "UsaSpendingClient",
+        "AwardCompetition",
         "AwardSearchPage",
         "AwardSearchResult",
         "RecipientProfile",
