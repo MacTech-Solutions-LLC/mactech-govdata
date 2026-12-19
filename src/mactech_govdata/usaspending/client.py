@@ -32,10 +32,12 @@ from tenacity import (
 )
 
 from mactech_govdata.usaspending.models import (
+    AwardCompetition,
     AwardSearchPage,
     RecipientProfile,
     RecipientSearchPage,
     SubawardSearchPage,
+    award_competition_from_detail,
 )
 
 log = logging.getLogger(__name__)
@@ -300,6 +302,14 @@ class UsaSpendingClient:
         }
         resp = await self._throttled_post("/recipient/", json=body)
         return RecipientSearchPage.model_validate(resp.json())
+
+    async def get_award_competition(self, generated_internal_id: str) -> AwardCompetition:
+        """How one award was competed: offers received, extent competed, set-aside, issuing office.
+
+        `generated_internal_id` is the `generated_internal_id` from search_awards (e.g.
+        "CONT_AWD_W912J726PA018_9700_-NONE-_-NONE-")."""
+        resp = await self._throttled_get(f"/awards/{generated_internal_id}/")
+        return award_competition_from_detail(resp.json())
 
     async def get_recipient_profile(self, recipient_hash: str) -> RecipientProfile:
         """Pass the <uuid>-<level> hash from search_recipient.id, NOT the SAM UEI."""
